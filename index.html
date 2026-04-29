@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная №3 | Вертикальное меню с двойной вложенностью</title>
+
+
+
+
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .app-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;  /* центрирование по горизонтали */
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.12);
+            overflow: hidden;   /* скрывает содержимое за границей */
+        }
+
+
+
+
+
+
+
+
+
+
+        /* шапка */
+       .header {
+            background: linear-gradient(135deg, #1f2f3e, #0f1a24);
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            padding: 20px 25px;
+            border-bottom: 3px solid #ffaa44;
+            text-align: center;          
+            text-transform: uppercase;    /* все буквы заглавные */
+            letter-spacing: 2px;          /* небольшой интервал */
+        }
+
+
+
+
+
+
+
+
+        /* Стиль для верхнего меню (навигации) */
+        .nav {
+            background: linear-gradient(to bottom, #2c3e4e, #1e2f3a);
+            height: 54px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Стиль для пунктов меню */
+        .nav .pt {
+            background: linear-gradient(to bottom, #3a5468, #2c3e4e);
+            text-decoration: none;  /* убирает подчеркивание ссылок */
+            font-size: 15px;
+            text-align: center;
+            display: block;
+            float: left;  /* выравнивание по левому краю */
+            border-right: 1px solid #5b7f96;  /* разделительная линия */
+            padding: 16px 28px;
+            color: #f0f0f0;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: 0.2s;  /* плавное изменение при наведении */
+        }
+
+         /* Стиль при наведении на пункт меню */
+        .nav .pt:hover {
+            background: linear-gradient(to bottom, #ffaa44, #e58a1a);
+            color: #1f2f3e;
+        }
+
+        /* Стиль для контейнера внутри меню */
+        .nav div {
+            display: block;
+            float: left;
+            position: relative;  /* для позиционирования выпадающего меню */
+        }
+
+        /* Стиль для выпадающего меню (подменю) */
+        .nav div .drop {
+            position: absolute;
+            display: none;
+            top: 100%;
+            left: 0;
+            min-width: 200px;
+            background: #2c3e4e;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 150;  /* уровень слоя */
+        }
+ 
+        /* Стиль для элементов выпадающего меню */
+        .drop_item {
+            text-decoration: none;
+            display: block;
+            background: #3f5e72;
+            color: #f5f5f5;
+            border-bottom: 1px solid #547185;
+            padding: 10px 20px;
+            transition: 0.2s;
+            white-space: nowrap;  /* не переносить текст */
+        }
+
+        /* Стиль при наведении на элемент выпадающего меню */
+        .drop_item:hover {
+            background: #ffaa44;
+            color: #1f2f3e;
+            padding-left: 28px;
+        }
+
+        /* Показывать выпадающее меню при наведении на контейнер */
+        .nav div:hover .drop {
+            display: block;
+        }
+
+        
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+
+
+
+
+
+
+
+        /* трёхколоночный макет */
+        .three-columns {
+            padding: 0 20px 20px 20px;
+            overflow: hidden;
+        }
+
+        /* левый блок — float: left */
+        .left-col {
+            float: left;  /* плавающий элемент слева */
+            width: 280px;
+            background: #fef7e0;
+            border-radius: 24px;
+            padding: 18px 14px;
+            margin-right: 20px;
+            border: 1px solid #ffe2a4;
+        }
+
+        /* правый блок — float: right */
+        .right-col {
+            float: right;
+            width: 230px;
+            background: #e9f2f5;
+            border-radius: 24px;
+            padding: 18px 14px;
+            margin-left: 20px;
+            border: 1px solid #cbdde6;
+        }
+
+
+
+
+
+
+
+
+
+        /* центр — overflow: hidden */
+        .center-col {
+            overflow: hidden;  /* очищает поток float внутри блока, предотвращает выход содержимого за границы */
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px;
+        }
+
+        /* Заголовок внутри центр блока */
+        .center-col h2 {
+            color: #1e4663;
+            border-left: 5px solid #ffaa44;
+            padding-left: 15px;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+
+
+
+
+
+
+
+        /* вертикальное меню с двойной влож */
+        .vert-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .vert-menu li { 
+            margin: 5px 0;  /* вертикальные отступы между пунктами */
+            position: relative;
+        }
+
+        /* Стили для ссылок внутри элементов списка (прямые дети li) */
+        .vert-menu > li > a {
+            display: block;  /* делает ссылку блочным элементом */
+            background: #fff2df;
+            padding: 10px 14px;
+            border-radius: 30px;
+            text-decoration: none;
+            color: #5a3e1b;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        /* Эффект при наведении на ссылку */
+        .vert-menu > li > a:hover {
+            background: #ffdd99;
+            padding-left: 20px;
+        }
+
+
+
+
+
+
+
+
+        /* подменю 1 ур */
+        .vert-menu .sub-menu {
+            position: absolute;
+            left: 100%;  /* размещение справа от родительского пункта меню */
+            top: 0;
+            min-width: 200px;
+            background: #fff8e8;
+            border-radius: 16px;
+            list-style: none;  /* убирает маркеры списка */
+            padding: 8px 0;
+            margin: 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 100;  /* слой для перекрытия других элементов */
+            border: 1px solid #ffe2a4;
+        }
+
+        /* Стили для пунктов внутри подменю */
+        .vert-menu .sub-menu li {
+            margin: 0;
+            position: relative;
+        }
+
+        /* Стили для ссылок внутри пунктов подменю */
+        .vert-menu .sub-menu li a {
+            background: #fff8e8;
+            padding: 8px 16px;
+            border-radius: 0;
+            color: #5a3e1b;
+            font-size: 14px;
+            white-space: nowrap;
+            display: block;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        /* Эффект при наведении на пункт подменю */
+        .vert-menu .sub-menu li a:hover {
+            background: #ffdd99;
+            padding-left: 24px;  /* увеличенный отступ слева для эффекта "выдвижения" */
+        }
+
+
+
+
+
+
+
+
+        /* двойная вложенность - подменю 2 ур (вложенное в подменю первого уровня) */
+        .vert-menu .sub-menu .sub-menu-level2 {
+            position: absolute;
+            left: 100%;
+            top: 0;
+            min-width: 180px;
+            background: #fff0d8;
+            border-radius: 16px;
+            list-style: none;
+            padding: 8px 0;
+            margin: 0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 110;
+            border: 1px solid #ffcc88;
+        }
+
+        /* Стили для ссылок внутри подменю 2-го уровня */
+        .vert-menu .sub-menu .sub-menu-level2 li a {
+            background: #fff0d8;
+            padding: 8px 16px;
+            color: #4a2e0a;
+            font-size: 13px;
+        }
+
+        /* Эффект при наведении на пункты подменю 2-го уровня */
+        .vert-menu .sub-menu .sub-menu-level2 li a:hover {
+            background: #ffcc88;
+            padding-left: 24px;
+        }
+
+
+
+
+
+
+
+
+        /* показ подменю 1 ур при наведении */
+        .vert-menu .menu-item-has-children:hover > .sub-menu {
+            display: block;  /* делаем видимым */
+        }
+
+        /* показ подменю 2 ур при наведении */
+        .vert-menu .sub-menu .menu-item-has-children-level2:hover > .sub-menu-level2 {
+            display: block;
+        }
+
+        /* стрелка для пунктов с подменю (1 ур) */
+        .vert-menu .menu-item-has-children > a::after {
+            content: " ▶";
+            float: right;
+            font-size: 12px;
+        }
+
+        /* стрелка для пунктов с двойной вложенностью */
+        .vert-menu .sub-menu .menu-item-has-children-level2 > a::after {
+            content: " ▶";
+            float: right;
+            font-size: 10px;
+        }
+
+
+
+
+
+
+
+
+
+        /* Общие стили для контейнера карточек */
+        .cards-grid {
+            margin: 0 -12px;
+            overflow: hidden;
+        }
+
+        /* Стиль отдельной карточки */
+        .card { 
+            float: left;  /* плавающая карточка слева */
+            width: calc(20% - 24px);  /* ширина 20% минус отступы */
+            margin: 12px;
+            background: #fafbfd;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #e2e8f0;   /* рамка */
+            position: relative;  /* позиционирование */
+            /* ФИКСИРОВАННАЯ ВЫСОТА — ВСЕ КАРТОЧКИ ОДИНАКОВЫЕ */
+            height: 260px;
+            display: block;
+        }
+
+        /* Очистка для 6-й карточки, чтобы начать новую строку */
+        .card:nth-child(6) {
+            clear: left;
+        }
+
+        /* Эффект при наведении на карточку */
+        .card:hover {
+            transform: translateY(-5px);  /* сдвиг вверх */
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Адаптация для экранов до 1200px */
+        @media (max-width: 1200px) {
+            .card {
+                width: calc(25% - 24px);
+            }
+            .card:nth-child(5) {
+                clear: left;
+            }
+            .card:nth-child(6) {
+                clear: none;
+            }
+        }
+
+        @media (max-width: 850px) {
+            /* Обнуляем float и задаем ширину 100% для колонок */
+            .left-col, .right-col {
+                float: none;
+                width: 100%;
+                margin: 0 0 20px 0;
+            }
+            .right-col {
+                float: none;
+            }
+            .center-col {
+                overflow: visible;
+            }
+            .card {
+                width: calc(33.333% - 24px);
+            }
+            .card:nth-child(4) {
+                clear: left;
+            }
+            /* Для меню подменю: позиционирование становится статичным */
+            .vert-menu .sub-menu,
+            .vert-menu .sub-menu .sub-menu-level2 {
+                position: static;
+                left: auto;
+                margin-top: 5px;
+                margin-left: 20px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                width: calc(50% - 24px);
+            }
+            .card:nth-child(3) {
+                clear: left;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                width: calc(100% - 24px);
+            }
+            .card:nth-child(2), .card:nth-child(3), .card:nth-child(4) {
+                clear: none;
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+        /* оформление карточек */
+        .card-img-wrapper {
+            position: relative;  /* для позиционирования overlay внутри */
+            width: 100%;  /* занимает всю ширину блока */
+            overflow: hidden;   /* скрывать всё за границами */
+            height: 130px;
+        }
+
+
+        .img-overlay {
+            position: absolute;  /* позиционируется внутри .card-img-wrapper */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(80, 80, 80, 0.75);  /* полупрозрачный фон */
+            justify-content: center;  /* выравнивание контента по горизонтали */
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;  /* поверх изображения */
+            padding: 15px;
+            backdrop-filter: blur(2px);  /* размытие фона */
+            line-height: 100%;  /* для вертикального выравнивания */
+
+        }
+
+        /* Текст внутри overlay */
+        .img-overlay span {
+            color: #000000;
+            font-weight: 700;
+            font-size: 14px;
+            background: rgba(255, 255, 200, 0.85);
+            padding: 8px 14px;
+            border-radius: 40px;
+            display: inline-block;
+            vertical-align: middle;  /* вертикальное выравнивание */
+            margin-top: 50%;  /* центрирование */
+            transform: translateY(-50%);   /* вертикальное центрирование */
+        }
+
+        .card:hover .img-overlay {
+            opacity: 1;
+        }
+
+        /* Заголовок карточки */
+        .card-title {
+            padding: 12px 10px 5px;
+            font-weight: 800;
+            font-size: 16px;
+            color: #1f2f3e;
+            text-align: center;
+            height: 50px;
+            overflow: hidden;
+        }
+
+        /* Описание карточки */
+        .card-desc {
+            padding: 0 10px 16px;
+            font-size: 12px;
+            color: #5a6e7c;
+            text-align: center;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        /* Заголовок в правой колонке */
+        .right-col h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #2c3e4e;
+            border-left: 4px solid #ffaa44;
+            padding-left: 12px;
+        }
+
+        .right-col ul {
+            list-style: none;  /* убираем маркеры */
+        }
+
+        /* Элементы списка в правой колонке */
+        .right-col li {
+            margin: 12px 0;
+            padding-left: 26px;
+            position: relative;
+        }
+
+        /* Псевдоэлемент перед пунктами списка */
+        .right-col li::before {
+            position: absolute;
+            left: 0;
+        }
+
+        .footer-note {
+            text-align: center;
+            padding: 18px;
+            background: #eef2f7;
+            font-size: 13px;
+            color: #3a5e74;
+            border-top: 1px solid #cbdbe0;
+        }
+
+        /* Текст информационного блока */
+        .info-text {
+            margin-top: 20px;
+            background: #eef5ff;
+            border-radius: 20px;
+            padding: 12px;
+            font-size: 14px;
+        }
+        
+        /* Стиль для блока с тестовым эффектом */
+        .zoom-test {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+
+
+
+<div class="app-wrapper">
+    <!-- ШАПКА: название по центру и большими буквами -->
+    <div class="header">
+        TOY SHOP
+    </div>
+
+
+
+
+
+    <!-- горизонт меню -->
+    <div class="nav clearfix">
+        <a class="pt" href="#">Главная</a>
+        <div>
+            <a class="pt" href="#">О нас ▾</a>
+            <div class="drop">
+                <a class="drop_item" href="#">История</a>
+                <a class="drop_item" href="#">Контакты</a>
+                <a class="drop_item" href="#">Отзывы</a>
+            </div>
+        </div>
+        <a class="pt" href="#">Новинки сезона</a>
+        <div>
+            <a class="pt" href="#">Покупателям ▾</a>
+            <div class="drop">
+                <a class="drop_item" href="#">Доставка</a>
+                <a class="drop_item" href="#"> Оплата</a>
+                <a class="drop_item" href="#">Возврат</a>
+            </div>
+        </div>
+        <a class="pt" href="#">Акции</a>
+        <a class="pt" href="#">Идеи подарков</a>
+    </div>
+
+
+
+
+
+
+
+    <!-- трёхколоночный макет -->
+    <div class="three-columns">
+
+
+
+<!-- левая колонка - верт меню для магазина игрушек -->
+<div class="left-col">
+    <h3>Каталог игрушек</h3>
+    <ul class="vert-menu">
+        
+
+        <!-- КАТАЛОГ ПО КАТЕГОРИЯМ -->
+        <li class="menu-item-has-children">
+            <a href="#">Каталог</a>
+            <ul class="sub-menu">
+                <li><a href="#">Все игрушки</a></li>
+                <li><a href="#">Новинки</a></li>
+                <li><a href="#">Хиты продаж</a></li>
+                <li><a href="#">Распродажа</a></li>
+                
+                <!-- Двойная вложенность: Конструкторы по типам -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Конструкторы</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">LEGO</a></li>
+                        <li><a href="#">Деревянные</a></li>
+                        <li><a href="#">Магнитные</a></li>
+                        <li><a href="#">Электронные</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Двойная вложенность: Мягкие игрушки -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Мягкие игрушки</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Мишки</a></li>
+                        <li><a href="#">Зайцы</a></li>
+                        <li><a href="#">Собачки и котики</a></li>
+                        <li><a href="#">Персонажи мультиков</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- ПО ВОЗРАСТУ -->
+        <li class="menu-item-has-children">
+            <a href="#">По возрасту</a>
+            <ul class="sub-menu">
+                <li><a href="#">0–2 года</a></li>
+                <li><a href="#">3–5 лет</a></li>
+                <li><a href="#">6–8 лет</a></li>
+                <li><a href="#">9–12 лет</a></li>
+                
+                <!-- Двойная вложенность: Подростки -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Подростки 13+</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Настольные игры</a></li>
+                        <li><a href="#">Гаджеты</a></li>
+                        <li><a href="#">Творчество</a></li>
+                        <li><a href="#">Спорт и активный отдых</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- ПО ИНТЕРЕСАМ -->
+        <li class="menu-item-has-children">
+            <a href="#">По интересам</a>
+            <ul class="sub-menu">
+                <li><a href="#">Машинки и техника</a></li>
+                <li><a href="#">Куклы и домики</a></li>
+                <li><a href="#">Настольные игры</a></li>
+                <li><a href="#">Творчество и рисование</a></li>
+                <li><a href="#">Пазлы и головоломки</a></li>
+                <li><a href="#">Динозавры и животные</a></li>
+                
+                <!-- Двойная вложенность: Роботы и техника -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Роботы и техника</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Радиоуправляемые</a></li>
+                        <li><a href="#">Трансформеры</a></li>
+                        <li><a href="#">Программируемые</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- ПОДАРКИ -->
+        <li class="menu-item-has-children">
+            <a href="#">Подарки</a>
+            <ul class="sub-menu">
+                <li><a href="#">Подарочные наборы</a></li>
+                <li><a href="#">Для мальчиков</a></li>
+                <li><a href="#">Для девочек</a></li>
+                <li><a href="#">Универсальные</a></li>
+                
+                <!-- Двойная вложенность: Подарки на праздник -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Подарки на праздник</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Новый год</a></li>
+                        <li><a href="#">День рождения</a></li>
+                        <li><a href="#">1 сентября</a></li>
+                        <li><a href="#">Выпускной</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- БРЕНДЫ -->
+        <li class="menu-item-has-children">
+            <a href="#">Бренды</a>
+            <ul class="sub-menu">
+                <li><a href="#">LEGO</a></li>
+                <li><a href="#">Hasbro</a></li>
+                <li><a href="#">Mattel</a></li>
+                <li><a href="#">Fisher-Price</a></li>
+                
+                <!-- Двойная вложенность: Российские бренды -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">🇷🇺 Российские бренды</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Десятое королевство</a></li>
+                        <li><a href="#">Степ Пазл</a></li>
+                        <li><a href="#">Оригами</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- ПОЛЕЗНОЕ -->
+        <li class="menu-item-has-children">
+            <a href="#">Родителям</a>
+            <ul class="sub-menu">
+                <li><a href="#">Как выбрать игрушку</a></li>
+                <li><a href="#">Развивающие игрушки</a></li>
+                <li><a href="#">Безопасность</a></li>
+                <li><a href="#">Отзывы</a></li>
+                
+                <!-- Двойная вложенность: Советы -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Советы психолога</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">По возрасту</a></li>
+                        <li><a href="#">По развитию</a></li>
+                        <li><a href="#">Игры в семье</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+        
+        <!-- КОНТАКТЫ -->
+        <li class="menu-item-has-children">
+            <a href="#">Контакты</a>
+            <ul class="sub-menu">
+                <li><a href="#">Магазины в городе</a></li>
+                <li><a href="#">Онлайн-чат</a></li>
+                <li><a href="#">Телефон горячей линии</a></li>
+                <li><a href="#">Email</a></li>
+                
+                <!-- Двойная вложенность: Соцсети -->
+                <li class="menu-item-has-children-level2">
+                    <a href="#">Мы в соцсетях</a>
+                    <ul class="sub-menu-level2">
+                        <li><a href="#">Telegram</a></li>
+                        <li><a href="#">ВКонтакте</a></li>
+                        <li><a href="#">YouTube (обзоры)</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+
+
+
+
+
+
+
+              <!-- правая колонка - полезная информация для покупателей -->
+        <div class="right-col">
+            <h3>Полезное</h3>
+            <ul>
+                <li>★ Бесплатная доставка от 3000₽</li>
+                <li>★ Программа лояльности «Игрушка в подарок»</li>
+                <li>★ Скидка 10% на первый заказ</li>
+                <li>★ Обмен и возврат до 30 дней</li>
+                <li>★ Подарочная упаковка 0₽</li>
+                <li>★ Оплата при получении</li>
+            </ul>
+        </div>
+
+
+
+
+
+
+
+
+
+
+        <!-- центр -->
+        <div class="center-col">    
+            <h2>Популярные игрушки</h2>
+            
+        <div class="cards-grid">
+    <!-- Карточка 1 - Плюшевый мишка -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/mishka.jpg" alt="Мишка" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Мягкий мишка Teddy</span></div>
+        </div>
+        <div class="card-title">Мишка</div>
+        <div class="card-desc">50 см, мягкий, гипоаллергенный</div>
+    </div>
+    
+
+    <!-- Карточка 2 - LEGO -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/lego.jpg" alt="LEGO" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Развивает логику и моторику</span></div>
+        </div>
+        <div class="card-title">LEGO</div>
+        <div class="card-desc">120 деталей, 3 в 1</div>
+    </div>
+    
+
+    <!-- Карточка 3 - Машинка на пульте -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/car.jpg" alt="Машинка" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Разгон до 15 км/ч</span></div>
+        </div>
+        <div class="card-title">Машинка</div>
+        <div class="card-desc">Свет, звук, аккумулятор</div>
+    </div>
+    
+    <!-- Карточка 4 - Кукла L.O.L. -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/lol.jpg" alt="Кукла L.O.L." style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Редкая коллекция</span></div>
+        </div>
+        <div class="card-title">Кукла L.O.L.</div>
+        <div class="card-desc">Сюрприз внутри!</div>
+    </div>
+    
+    <!-- Карточка 5 - 3D пазл -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/pazl.jpg" alt="пазл Динозавры" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>1000 деталей</span></div>
+        </div>
+        <div class="card-title">Пазл</div>
+        <div class="card-desc">Динозавры и животные</div>
+    </div>
+    
+    <!-- Карточка 6 - Монополия -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/monopolia.jpg" alt="Монополия" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Для всей семьи</span></div>
+        </div>
+        <div class="card-title">Монополия</div>
+        <div class="card-desc">Классическая настолка</div>
+    </div>
+    
+    <!-- Карточка 7 - Набор для рисования -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/nabor.jpg" alt="Набор для рисования" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Всё для творчества в одном наборе</span></div>
+        </div>
+        <div class="card-title">Фломастеры</div>
+        <div class="card-desc">Краски, фломастеры</div>
+    </div>
+    
+    <!-- Карточка 8 - Робот трансформер -->
+    <div class="card">
+        <div class="card-img-wrapper">
+            <img class="card-img-real" src="images/robot.jpg" alt="Робот" style="width: 100%; height: 100%; object-fit: cover;">
+            <div class="img-overlay"><span>Управление с телефона</span></div>
+        </div>
+        <div class="card-title">Робот</div>
+        <div class="card-desc">Свет, звук, ходит</div>
+    </div>
+</div>
+
+</body>
+</html>
